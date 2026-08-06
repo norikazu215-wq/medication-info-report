@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>服薬情報提供書アシスタント</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');
+:root{
+  --bg:#EBEFEC; --paper:#FFFFFF; --ink:#1B2723; --ink-soft:#41544C;
+  --muted:#7B8A82; --line:#D3DDD7; --line-soft:#E4EAE6;
+  --accent:#2C6A4F; --accent-deep:#1E4C39; --accent-soft:#E4EEE8;
+  --amber:#8A5B12; --amber-bg:#F7EEDA; --amber-line:#E3D0A2;
+  --red:#9F362F; --red-bg:#F6E3E1;
+  --font-display:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;
+  --font-body:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;}
+.fk-root{background:var(--bg);color:var(--ink);font-family:var(--font-body);
+  min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.7;-webkit-text-size-adjust:100%;}
+.fk-head{position:sticky;top:0;z-index:20;background:var(--accent-deep);
+  color:#EAF2EE;border-bottom:3px solid var(--accent);}
+.fk-head-in{max-width:1200px;margin:0 auto;padding:14px 22px;
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
+.fk-mark{font-family:var(--font-display);font-weight:700;font-size:21px;letter-spacing:.06em;}
+.fk-mark .dot{color:#8FC7A9;}
+.fk-sub{font-size:12.5px;color:#B6D2C4;letter-spacing:.04em;}
+.fk-badge{margin-left:auto;font-size:11px;letter-spacing:.05em;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+  padding:4px 10px;border-radius:999px;color:#DCEBE3;white-space:nowrap;}
+.fk-wrap{max-width:1200px;margin:0 auto;padding:22px;
+  display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;}
+@media(max-width:920px){.fk-wrap{grid-template-columns:1fr;}}
+.fk-panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.fk-panel-h{padding:14px 18px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:10px;}
+.fk-panel-h .n{font-family:var(--font-display);font-weight:700;font-size:12px;
+  color:#fff;background:var(--accent);width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;flex:none;}
+.fk-panel-h h2{font-family:var(--font-display);font-size:16px;font-weight:600;margin:0;}
+.fk-panel-h .h-note{font-size:11.5px;color:var(--muted);margin-left:auto;}
+.fk-panel-b{padding:18px;}
+.fk-section+.fk-section{margin-top:22px;padding-top:20px;border-top:1px dashed var(--line);}
+.fk-leg{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent-deep);
+  margin:0 0 12px;display:flex;align-items:center;gap:8px;}
+.fk-leg::before{content:"";width:14px;height:2px;background:var(--accent);display:inline-block;}
+.fk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:520px){.fk-grid{grid-template-columns:1fr;}}
+.fk-field label{display:block;font-size:12px;color:var(--ink-soft);margin:0 0 5px;font-weight:500;}
+.fk-field label .req{color:var(--red);font-size:10px;margin-left:4px;}
+.fk-input,.fk-area,.fk-select{width:100%;font-family:var(--font-body);font-size:16px;
+  color:var(--ink);background:#FBFCFB;border:1px solid var(--line);
+  border-radius:8px;padding:11px 12px;transition:border-color .15s,box-shadow .15s;}
+.fk-area{resize:vertical;min-height:70px;line-height:1.65;}
+.fk-input:focus,.fk-area:focus,.fk-select:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);background:#fff;}
+.fk-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.fk-seg button{font-family:var(--font-body);text-align:left;cursor:pointer;
+  border:1px solid var(--line);background:#FBFCFB;border-radius:9px;padding:10px 12px;transition:.15s;}
+.fk-seg button .t{font-weight:700;font-size:13px;display:block;}
+.fk-seg button .d{font-size:10.5px;color:var(--muted);display:block;margin-top:2px;line-height:1.4;}
+.fk-seg button[data-on="1"]{border-color:var(--accent);background:var(--accent-soft);}
+.fk-seg button[data-on="1"] .t{color:var(--accent-deep);}
+@media(max-width:520px){.fk-seg{grid-template-columns:1fr;}}
+.fk-check{border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+.fk-check+.fk-check{margin-top:10px;}
+.fk-check-h{display:flex;align-items:flex-start;gap:11px;padding:12px 13px;cursor:pointer;transition:background .15s;}
+.fk-check-h:hover{background:#F6F9F7;}
+.fk-check[data-on="1"] .fk-check-h{background:var(--accent-soft);}
+.fk-box{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);
+  background:#fff;flex:none;margin-top:1px;display:grid;place-items:center;transition:.15s;}
+.fk-check[data-on="1"] .fk-box{background:var(--accent);border-color:var(--accent);}
+.fk-box svg{opacity:0;}.fk-check[data-on="1"] .fk-box svg{opacity:1;}
+.fk-check-t{font-size:13.5px;font-weight:600;}
+.fk-check-hint{font-size:11px;color:var(--muted);margin-top:1px;line-height:1.45;}
+.fk-check-body{padding:0 13px 13px 44px;}
+.fk-comp{background:#FAFBFA;border:1px solid var(--line);border-radius:10px;padding:6px 4px;}
+.fk-comp-row{display:flex;align-items:flex-start;gap:10px;padding:12px 11px;cursor:pointer;border-radius:7px;transition:background .15s;}
+.fk-comp-row:hover{background:#F2F6F3;}
+.fk-comp-t{font-size:12.5px;}
+.fk-tick{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--line);
+  background:#fff;flex:none;margin-top:1px;display:grid;place-items:center;transition:.15s;}
+.fk-comp-row[data-on="1"] .fk-tick{background:var(--accent);border-color:var(--accent);}
+.fk-tick svg{opacity:0;}.fk-comp-row[data-on="1"] .fk-tick svg{opacity:1;}
+.fk-verdict{margin-top:12px;border-radius:10px;padding:12px 14px;font-size:12.5px;
+  display:flex;gap:10px;align-items:flex-start;line-height:1.55;}
+.fk-verdict.ok{background:var(--accent-soft);border:1px solid #B7D8C6;color:var(--accent-deep);}
+.fk-verdict.warn{background:var(--amber-bg);border:1px solid var(--amber-line);color:var(--amber);}
+.fk-verdict b{font-weight:700;}
+.fk-verdict ul{margin:5px 0 0;padding-left:17px;}
+.fk-verdict li{margin:2px 0;}
+.fk-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;}
+.fk-btn{font-family:var(--font-body);font-weight:700;font-size:14.5px;cursor:pointer;
+  border-radius:9px;padding:13px 18px;min-height:46px;border:1px solid transparent;transition:.15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+@media(max-width:520px){.fk-btn{flex:1 1 100%;}}
+.fk-btn:disabled{opacity:.45;cursor:not-allowed;}
+.fk-btn.primary{background:var(--accent);color:#fff;}
+.fk-btn.primary:not(:disabled):hover{background:var(--accent-deep);}
+.fk-btn.ghost{background:#fff;color:var(--accent-deep);border-color:var(--accent);}
+.fk-btn.ghost:not(:disabled):hover{background:var(--accent-soft);}
+.fk-spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;animation:fk-rot .7s linear infinite;}
+@keyframes fk-rot{to{transform:rotate(360deg);}}
+.fk-err{margin-top:10px;background:var(--red-bg);border:1px solid #E2B7B3;color:var(--red);
+  font-size:12px;border-radius:8px;padding:9px 12px;line-height:1.6;}
+.fk-ai{border:1px solid var(--line);border-radius:10px;background:#FAFBFA;margin-bottom:14px;}
+.fk-ai>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:12.5px;font-weight:700;
+  color:var(--accent-deep);display:flex;align-items:center;gap:6px;}
+.fk-ai>summary::-webkit-details-marker{display:none;}
+.fk-ai>summary::before{content:"⚙";font-size:13px;}
+.fk-ai-body{padding:0 14px 14px;}
+.fk-ai-note{font-size:11px;color:var(--muted);line-height:1.6;margin:10px 0 0;}
+.fk-ai-note a{color:var(--accent);}
+.fk-doc-scroll{padding:18px;background:#F1F4F2;}
+.fk-doc{background:#fff;border:1px solid var(--line);border-radius:4px;
+  padding:30px 30px 26px;font-family:var(--font-display);color:#101a16;box-shadow:0 1px 0 rgba(0,0,0,.03);}
+.fk-doc-title{text-align:center;font-size:19px;font-weight:700;letter-spacing:.14em;
+  padding-bottom:8px;border-bottom:2px solid #101a16;margin-bottom:4px;}
+.fk-doc-form{text-align:right;font-size:10px;color:#555;font-family:var(--font-body);
+  letter-spacing:.05em;margin-bottom:14px;}
+.fk-doc-date{text-align:right;font-size:12px;font-family:var(--font-body);margin-bottom:8px;}
+.fk-doc-to{font-size:14px;font-weight:600;margin-bottom:2px;}
+.fk-doc-to .rr{font-size:11px;color:#444;font-weight:400;margin-left:6px;font-family:var(--font-body);}
+.fk-doc-tbl{width:100%;border-collapse:collapse;margin:12px 0 16px;font-family:var(--font-body);font-size:12px;}
+.fk-doc-tbl th,.fk-doc-tbl td{border:1px solid #b9c4be;padding:6px 9px;text-align:left;vertical-align:top;}
+.fk-doc-tbl th{background:#eef2f0;font-weight:600;width:26%;white-space:nowrap;}
+.fk-doc-fill{color:#a7b3ad;font-size:11px;}
+.fk-doc-sec{margin:0 0 13px;}
+.fk-doc-sec h4{font-size:13px;font-weight:700;margin:0 0 4px;padding-left:9px;border-left:4px solid var(--accent);}
+.fk-doc-sec p{font-family:var(--font-body);font-size:12.5px;color:#1f2b26;margin:0;line-height:1.75;white-space:pre-wrap;}
+.fk-doc-empty{color:#9aa8a1;}
+.fk-doc-sign{margin-top:18px;font-family:var(--font-body);font-size:12px;text-align:right;
+  line-height:1.8;border-top:1px solid #d6ded9;padding-top:10px;}
+.fk-doc-sign .lab{color:#667;font-size:10.5px;margin-right:6px;}
+.fk-doc-editnote{font-size:11px;color:var(--muted);font-family:var(--font-body);margin:14px 2px 6px;line-height:1.55;}
+.fk-editgrid{padding:0 18px 18px;}
+.fk-foot{max-width:1200px;margin:0 auto;padding:6px 24px 30px;font-size:11px;color:var(--muted);line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="fk-root">
+  <header class="fk-head">
+    <div class="fk-head-in">
+      <span class="fk-mark">服薬情報提供書<span class="dot">アシスタント</span></span>
+      <span class="fk-sub">チェックして、AIが文章化。Wordで出力。</span>
+      <span class="fk-badge">令和8年度改定・服薬情報等提供料2 準拠 ／ AI: Gemini</span>
+    </div>
+  </header>
+
+  <div class="fk-wrap">
+    <!-- INPUT -->
+    <div class="fk-panel">
+      <div class="fk-panel-h"><span class="n">1</span><h2>入力・チェックリスト</h2><span class="h-note">項目を選んで要点を記入</span></div>
+      <div class="fk-panel-b">
+        <div class="fk-section">
+          <p class="fk-leg">基本情報</p>
+          <div class="fk-grid">
+            <div class="fk-field"><label>発行日</label><input class="fk-input" type="date" id="f-date"></div>
+            <div class="fk-field"><label>調剤年月日 <span style="color:#7B8A82;font-size:10px">（調剤のない月に算定する場合）</span></label><input class="fk-input" type="date" id="f-dispense"></div>
+            <div class="fk-field"><label id="lab-facility">宛先 医療機関名<span class="req">必須</span></label><input class="fk-input" id="f-facility" placeholder="〇〇内科クリニック"></div>
+            <div class="fk-field"><label id="lab-doctor">処方医 氏名</label><input class="fk-input" id="f-doctor" placeholder="山田 太郎"></div>
+          </div>
+          <p class="fk-doc-editnote" style="margin-top:10px;margin-bottom:0">患者氏名・生年月日は個人情報保護のため入力しません。Word出力後に手書き（または各端末で記入）してください。</p>
+        </div>
+
+        <div class="fk-section">
+          <p class="fk-leg">情報提供の区分</p>
+          <div class="fk-seg" id="seg"></div>
+        </div>
+
+        <div class="fk-section">
+          <p class="fk-leg">気づいた事項（該当項目にチェック → 要点を記入）</p>
+          <div id="checklist"></div>
+        </div>
+
+        <div class="fk-section">
+          <p class="fk-leg">算定要件チェック</p>
+          <div class="fk-comp" id="compliance"></div>
+          <div id="verdict"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="fk-panel">
+      <div class="fk-panel-h"><span class="n">2</span><h2>文書プレビュー</h2><span class="h-note">AIが下書き → 確認・編集 → 出力</span></div>
+      <div class="fk-panel-b" style="padding-bottom:8px">
+        <details class="fk-ai" id="ai-details" open>
+          <summary id="ai-summary">AI設定（Google Gemini・無料枠）</summary>
+          <div class="fk-ai-body">
+            <div class="fk-field" style="margin-bottom:10px">
+              <label>Gemini APIキー</label>
+              <input class="fk-input" type="password" autocomplete="off" id="f-key" placeholder="AIza… （Google AI Studioで無料取得）">
+            </div>
+            <div class="fk-field">
+              <label>モデル（無料枠）</label>
+              <select class="fk-select" id="f-model">
+                <option value="gemini-3.5-flash">gemini-3.5-flash（推奨・最新GA）</option>
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite（軽量・高速）</option>
+                <option value="gemini-3-flash">gemini-3-flash</option>
+              </select>
+            </div>
+            <p class="fk-ai-note">
+              一度入力すればこの端末では自動的に記憶され、次回から入力は不要です。全端末で入力を省きたい場合は、ファイル冒頭の <b>CONFIG</b> にキーを1回書いておく方法もあります。キーは <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> でクレジットカード不要・無料で取得できます。キーはこの端末のブラウザ内にのみ保存され、Gemini以外へは送信されません。無料枠では送信内容がGoogleの品質改善に利用される場合があります。本アプリは患者氏名等を送信しませんが、勤務先の個人情報規程に沿ってご利用ください。
+            </p>
+          </div>
+        </details>
+
+        <div class="fk-actions">
+          <button class="fk-btn primary" id="btn-gen">AIで文章を作成</button>
+          <button class="fk-btn ghost" id="btn-word" disabled>Wordでダウンロード</button>
+        </div>
+        <div id="hint" class="fk-doc-editnote" style="margin-top:10px"></div>
+        <div id="err"></div>
+      </div>
+
+      <div class="fk-doc-scroll"><div class="fk-doc" id="doc"></div></div>
+
+      <div class="fk-editgrid" id="editgrid" style="display:none"></div>
+
+      <div class="fk-editgrid" style="padding-top:0">
+        <p class="fk-leg" style="margin-top:6px">薬局・担当薬剤師</p>
+        <div class="fk-grid">
+          <div class="fk-field"><label>薬局名</label><input class="fk-input" id="f-pharmacy" placeholder="〇〇薬局"></div>
+          <div class="fk-field"><label>電話番号</label><input class="fk-input" id="f-tel" placeholder="00-0000-0000"></div>
+          <div class="fk-field"><label>担当薬剤師名（社員・パート共通）</label><input class="fk-input" id="f-pharmacist" placeholder="薬剤 一郎"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fk-foot">
+    本ツールは下書き作成を補助するものです。生成された文章・算定可否は必ず薬剤師が確認し、最新の厚生労働省告示・通知および個別の状況に基づいて最終判断してください。患者情報の取扱いは、勤務先の個人情報保護規程に従ってください。
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   設定：ここに Gemini APIキー を一度だけ貼り付けておくと、
+   以後この画面での入力が不要になります（毎回入れなくてOK）。
+   空欄のままなら、画面の「AI設定」から入力する形になります。
+   ※キーをここに書くと、このファイルを開ける人はキーを見られます。
+     院内の限られた端末で使う分には問題ありませんが、
+     不特定多数に公開するURLに置く場合は空欄のままにしてください。
+   ============================================================ */
+var CONFIG = {
+  GEMINI_API_KEY: "",                 // 例）"AIzaSy...."（ダブルクォートの中に貼り付け）
+  GEMINI_MODEL: "gemini-3.5-flash"    // 通常は変更不要
+};
+
+var OBSERVATIONS = [
+  { id:"residual", label:"残薬の確認", hint:"残薬量・生じた理由・今後の対策まで（状況の記載のみでは要件を満たしません）", ph:"例）降圧薬が約2週間分の残薬。飲み忘れが主因。一包化とお薬カレンダーで対応予定。" },
+  { id:"adr", label:"副作用・有害事象の疑い", hint:"自覚症状と被疑薬の推定（重篤副作用疾患別対応マニュアル等を参考に）", ph:"例）内服開始後より乾性咳嗽が持続。ACE阻害薬による可能性を考慮。" },
+  { id:"adherence", label:"服薬状況・アドヒアランス", hint:"飲み忘れ・自己中断・服用タイミングのずれ等", ph:"例）就寝前薬の飲み忘れが頻回。生活リズムに合わせ服用時点の変更を検討。" },
+  { id:"formulation", label:"剤形・服用方法の工夫の提案", hint:"一包化・OD錠・簡易懸濁など、継続して服用しやすくする調剤上の工夫", ph:"例）嚥下機能の低下あり。口腔内崩壊錠への変更、または簡易懸濁法の適用を提案。" },
+  { id:"interaction", label:"相互作用・重複投薬の懸念", hint:"他院・他科・OTC・サプリメントを含めて確認", ph:"例）他院処方のワルファリンと今回のNSAIDsで相互作用の懸念。用量・継続の要否をご確認ください。" },
+  { id:"labs", label:"検査値・体調変化の気づき", hint:"", ph:"例）ふらつきの訴えあり、家庭血圧が低値傾向。降圧薬の用量再評価をご検討ください。" },
+  { id:"life", label:"生活・介護状況の変化", hint:"", ph:"例）独居となり服薬管理が困難に。訪問服薬指導または家族支援の調整が必要と考えます。" },
+  { id:"other", label:"その他", hint:"", ph:"" }
+];
+var COMPLIANCE = [
+  { id:"necessity", t:"薬剤師が情報提供の必要性を認めた（薬剤師の能動的判断による）" },
+  { id:"consent", t:"患者又はその家族等の同意を得た" },
+  { id:"followup", t:"調剤後も服用薬・服薬状況を把握し、継続的にフォローする" },
+  { id:"notOnlyInquiry", t:"処方箋の疑義照会のみではない（別途の情報提供である）" },
+  { id:"notHomecare", t:"在宅患者訪問薬剤管理指導料・訪問薬剤管理医師同時指導料を算定していない患者である" }
+];
+var CATEGORIES = [
+  { id:"イ", t:"イ", d:"保険医療機関へ情報提供",
+    orgLabel:"宛先 医療機関名", orgPh:"〇〇内科クリニック", orgBlank:"　　　　　　医療機関",
+    nameLabel:"処方医 氏名", namePh:"山田 太郎", honorific:"先生", suffix:"御机下",
+    closing:"先生の方からもご確認いただき、ご検討のほど宜しくお願い致します。", audience:"doctor" },
+  { id:"ロ", t:"ロ", d:"リフィル調剤後、処方医へ",
+    orgLabel:"宛先 医療機関名", orgPh:"〇〇内科クリニック", orgBlank:"　　　　　　医療機関",
+    nameLabel:"処方医 氏名", namePh:"山田 太郎", honorific:"先生", suffix:"御机下",
+    closing:"", audience:"doctor" },
+  { id:"ハ", t:"ハ", d:"介護支援専門員へ",
+    orgLabel:"宛先 事業所名", orgPh:"〇〇居宅介護支援事業所", orgBlank:"　　　　　　事業所",
+    nameLabel:"介護支援専門員 氏名", namePh:"介護 花子", honorific:"様", suffix:"",
+    closing:"ケアプランの作成等のご参考としていただけますと幸いです。", audience:"caremanager" }
+];
+function cat(){ return CATEGORIES.find(function(c){ return c.id===state.category; }) || CATEGORIES[0]; }
+var DOC_SECTIONS = [
+  { key:"reason", head:"情報提供の理由" },
+  { key:"medicationStatus", head:"服用薬及び服薬状況" },
+  { key:"proposal", head:"薬剤師からの提案事項" },
+  { key:"followup", head:"薬局での対応・今後のフォロー" }
+];
+/* 締めの定型文は CATEGORIES[].closing で区分ごとに定義（ロ＝なし） */
+var CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.2 2.3 4.8-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function todayISO(){ var d=new Date(); function p(n){return String(n).padStart(2,"0");} return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function jpDate(iso){ if(!iso) return "　　年　月　日"; var a=iso.split("-"); return a[0]+"年"+Number(a[1])+"月"+Number(a[2])+"日"; }
+function esc(t){ return (t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function $(id){ return document.getElementById(id); }
+
+var state = {
+  meta:{ date:todayISO(), dispenseDate:"", facilityName:"", doctorName:"", pharmacyName:"", pharmacyTel:"", pharmacistName:"" },
+  category:"イ",
+  obs:{},
+  comp:{},
+  doc:{ reason:"", medicationStatus:"", proposal:"", followup:"" },
+  gemini:{ key:"", model:(CONFIG.GEMINI_MODEL||"gemini-3.5-flash") }
+};
+var ALLOWED_MODELS = ["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3-flash"];
+
+/* ---------- persistence (localStorage: key/model/pharmacy only) ---------- */
+function loadPrefs(){
+  var p={};
+  try{ p = JSON.parse(localStorage.getItem("fk_prefs")||"{}"); }catch(e){}
+  // APIキー：保存済み → なければファイル上部CONFIG → どちらも無ければ空
+  var key = p.key || CONFIG.GEMINI_API_KEY || "";
+  if(key){ state.gemini.key=key; $("f-key").value=key; }
+  // モデル：保存済みが現行の許可リストにあれば採用、なければ既定に戻す
+  if(p.model && ALLOWED_MODELS.indexOf(p.model)>=0){ state.gemini.model=p.model; }
+  $("f-model").value=state.gemini.model;
+  if(p.pharmacyName){ state.meta.pharmacyName=p.pharmacyName; $("f-pharmacy").value=p.pharmacyName; }
+  if(p.pharmacyTel){ state.meta.pharmacyTel=p.pharmacyTel; $("f-tel").value=p.pharmacyTel; }
+  if(p.pharmacistName){ state.meta.pharmacistName=p.pharmacistName; $("f-pharmacist").value=p.pharmacistName; }
+  // 記憶できる環境なら、キー等を保存しておく（次回以降も自動入力）
+  savePrefs();
+}
+function savePrefs(){
+  try{
+    localStorage.setItem("fk_prefs", JSON.stringify({
+      key:state.gemini.key, model:state.gemini.model,
+      pharmacyName:state.meta.pharmacyName, pharmacyTel:state.meta.pharmacyTel, pharmacistName:state.meta.pharmacistName
+    }));
+  }catch(e){}
+}
+
+function isRefill(){ return state.category==="ロ"; }
+function activeSections(){ return DOC_SECTIONS.filter(function(s){ return s.key!=="followup" || isRefill(); }); }
+function selectedObs(){ return OBSERVATIONS.filter(function(o){ var x=state.obs[o.id]; return x&&x.checked&&(x.detail||"").trim(); }); }
+function hasContent(){ return selectedObs().length>0; }
+function hasDoc(){ return activeSections().some(function(s){ return (state.doc[s.key]||"").trim(); }); }
+
+/* ---------- build static-ish lists ---------- */
+function buildCategories(){
+  var seg=$("seg"); seg.innerHTML="";
+  CATEGORIES.forEach(function(c){
+    var b=document.createElement("button");
+    b.setAttribute("data-on", state.category===c.id?"1":"0");
+    b.innerHTML='<span class="t">'+c.t+'　20点</span><span class="d">'+c.d+'</span>';
+    b.onclick=function(){ state.category=c.id; buildCategories(); render(); };
+    seg.appendChild(b);
+  });
+}
+function buildChecklist(){
+  var wrap=$("checklist"); wrap.innerHTML="";
+  OBSERVATIONS.forEach(function(o){
+    var on = state.obs[o.id] && state.obs[o.id].checked;
+    var box=document.createElement("div");
+    box.className="fk-check"; box.setAttribute("data-on", on?"1":"0");
+    var head=document.createElement("div");
+    head.className="fk-check-h";
+    head.innerHTML='<span class="fk-box">'+CHECK_SVG+'</span><span><span class="fk-check-t">'+esc(o.label)+'</span>'+(o.hint?'<span class="fk-check-hint">'+esc(o.hint)+'</span>':'')+'</span>';
+    head.onclick=function(){
+      var cur=state.obs[o.id]||{checked:false,detail:""};
+      state.obs[o.id]={checked:!cur.checked, detail:cur.detail||""};
+      buildChecklist(); render();
+    };
+    box.appendChild(head);
+    if(on){
+      var body=document.createElement("div"); body.className="fk-check-body";
+      var ta=document.createElement("textarea");
+      ta.className="fk-area"; ta.placeholder=o.ph; ta.value=(state.obs[o.id].detail||"");
+      ta.oninput=function(){ state.obs[o.id]={checked:true, detail:ta.value}; render(); };
+      body.appendChild(ta); box.appendChild(body);
+    }
+    wrap.appendChild(box);
+  });
+}
+function buildCompliance(){
+  var wrap=$("compliance"); wrap.innerHTML="";
+  COMPLIANCE.forEach(function(c){
+    var on=!!state.comp[c.id];
+    var row=document.createElement("div");
+    row.className="fk-comp-row"; row.setAttribute("data-on", on?"1":"0");
+    row.innerHTML='<span class="fk-tick">'+CHECK_SVG+'</span><span class="fk-comp-t">'+esc(c.t)+'</span>';
+    row.onclick=function(){ state.comp[c.id]=!state.comp[c.id]; buildCompliance(); render(); };
+    wrap.appendChild(row);
+  });
+}
+
+/* ---------- render (verdict, preview, edit, buttons) ---------- */
+function render(){
+  // 宛先の表記を区分に合わせて切替（ハ＝介護支援専門員）
+  var c=cat();
+  $("lab-facility").innerHTML = esc(c.orgLabel)+'<span class="req">必須</span>';
+  $("lab-doctor").textContent = c.nameLabel;
+  $("f-facility").placeholder = c.orgPh;
+  $("f-doctor").placeholder = c.namePh;
+
+  var missing = COMPLIANCE.filter(function(c2){ return !state.comp[c2.id]; });
+  var v=$("verdict");
+  if(missing.length===0){
+    v.innerHTML='<div class="fk-verdict ok"><span>✓</span><span><b>算定要件を満たしています。</b>文書を作成のうえ、次回来局時等に算定してください（月1回まで）。</span></div>';
+  }else{
+    var li=missing.map(function(m){ return '<li>'+esc(m.t)+'</li>'; }).join("");
+    v.innerHTML='<div class="fk-verdict warn"><span>！</span><span><b>要確認：</b>次の要件が未チェックです。<ul>'+li+'</ul></span></div>';
+  }
+
+  // buttons
+  var canGen = hasContent() && !!state.gemini.key.trim();
+  $("btn-gen").disabled = !canGen;
+  $("btn-word").disabled = !hasDoc();
+
+  // hint
+  var hint=$("hint");
+  if(!hasContent()){ hint.textContent="「気づいた事項」を1つ以上チェックして要点を記入すると、文章を生成できます。"; hint.style.display="block"; }
+  else if(!state.gemini.key.trim()){ hint.textContent="上の「AI設定」でGemini APIキーを入力すると、文章を生成できます。"; hint.style.display="block"; }
+  else { hint.style.display="none"; }
+
+  renderPreview();
+  renderEdit();
+
+  // ai summary label
+  $("ai-summary").textContent = "AI設定（Google Gemini・無料枠）" + (state.gemini.key.trim()? "　✓ 設定済み":"");
+}
+
+function renderPreview(){
+  var m=state.meta, doc=$("doc");
+  var c=cat();
+  var catD = c.d || "";
+  var toLine = (esc(m.facilityName)||c.orgBlank)+' '+esc(m.doctorName)+' '+c.honorific+
+    (c.suffix? '<span class="rr">'+c.suffix+'</span>' : '');
+  var rows =
+    '<tr><th>患者氏名</th><td><span class="fk-doc-fill">（Word化後に記入）</span></td></tr>'+
+    '<tr><th>生年月日</th><td><span class="fk-doc-fill">（Word化後に記入）</span></td></tr>'+
+    (m.dispenseDate? '<tr><th>調剤年月日</th><td>'+jpDate(m.dispenseDate)+'</td></tr>':'');
+  var body;
+  if(hasDoc()){
+    body = activeSections().filter(function(s){ return (state.doc[s.key]||"").trim(); }).map(function(s){
+      return '<div class="fk-doc-sec"><h4>'+esc(s.head)+'</h4><p>'+esc(state.doc[s.key])+'</p></div>';
+    }).join("");
+  }else{
+    body = '<div class="fk-doc-sec"><p class="fk-doc-empty">「AIで文章を作成」を押すと、チェックした内容がここに文章化されます。</p></div>';
+  }
+  doc.innerHTML =
+    '<div class="fk-doc-title">服薬情報提供書</div>'+
+    '<div class="fk-doc-form">トレーシングレポート ／ 服薬情報等提供料2‑'+state.category+'（'+esc(catD)+'）</div>'+
+    '<div class="fk-doc-date">'+jpDate(m.date)+'</div>'+
+    '<div class="fk-doc-to">'+toLine+'</div>'+
+    '<table class="fk-doc-tbl"><tbody>'+rows+'</tbody></table>'+
+    body+
+    '<div class="fk-doc-sign">'+(esc(m.pharmacyName)||"　　　　　　薬局")+'<br>'+(m.pharmacyTel?"TEL "+esc(m.pharmacyTel)+"<br>":"")+'<span class="lab">担当薬剤師</span>'+(esc(m.pharmacistName)||"　")+'　㊞</div>';
+}
+
+var editBuilt=false;
+function renderEdit(){
+  var grid=$("editgrid");
+  if(!hasDoc()){ grid.style.display="none"; grid.innerHTML=""; editBuilt=false; return; }
+  grid.style.display="block";
+  // rebuild (keeps in sync with active sections / category)
+  grid.innerHTML='<p class="fk-doc-editnote">▼ 生成された文章は必ず薬剤師が内容を確認・修正してください。編集はプレビューに即時反映されます。</p>';
+  activeSections().forEach(function(s){
+    var f=document.createElement("div"); f.className="fk-field"; f.style.marginBottom="10px";
+    var lab=document.createElement("label"); lab.textContent=s.head;
+    var ta=document.createElement("textarea"); ta.className="fk-area"; ta.value=state.doc[s.key]||"";
+    ta.oninput=function(){ state.doc[s.key]=ta.value; renderPreview(); $("btn-word").disabled=!hasDoc(); };
+    f.appendChild(lab); f.appendChild(ta); grid.appendChild(f);
+  });
+}
+
+/* ---------- Gemini generation ---------- */
+function setErr(msg){ $("err").innerHTML = msg? '<div class="fk-err">'+esc(msg)+'</div>':''; }
+
+async function generate(){
+  setErr("");
+  if(!state.gemini.key.trim()){ setErr("先に「AI設定」でGemini APIキーを入力してください。"); return; }
+  if(!hasContent()){ setErr("「気づいた事項」を1つ以上チェックして要点を記入してください。"); return; }
+  var btn=$("btn-gen"); btn.disabled=true; var old=btn.innerHTML;
+  btn.innerHTML='<span class="fk-spin"></span> 生成中…';
+  try{
+    var c=cat();
+    var catD=c.d||"";
+    var input={
+      "情報提供区分":"服薬情報等提供料2の"+state.category+"（"+catD+"）",
+      "気づいた事項": selectedObs().map(function(o){ return { "項目":o.label, "内容":(state.obs[o.id].detail||"").trim() }; })
+    };
+    var isCare = (c.audience==="caremanager");
+    var audienceRule = isCare
+      ? "宛先は介護支援専門員（ケアマネジャー）です。医師向けの文章にはしないこと。"+
+        "医療の専門用語はできる限り避け、必要な場合は平易な言い換えを添える。"+
+        "『先生』等の医師向けの敬称や、処方医への依頼表現（ご検討ください等）は使わない。"+
+        "処方の変更提案や診断に当たる記載は行わず、服薬管理の状況、日常生活・介護上の留意点、"+
+        "見守りや支援に活かせる観点（飲み忘れへの対応、残薬や副作用が疑われる際に注意して見ていただきたい様子など）を中心に、"+
+        "ケアプランや日々の支援の参考になる形で記載する。"
+      : "宛先は処方医（医師）です。医師が読むことを前提に、簡潔・客観的・専門的な日本語で記載してください。";
+    var proposalRule = isCare
+      ? "proposal（薬剤師からの提案事項。薬局での気づきをふまえ、ケアマネジャーに共有したい留意点や、"+
+        "生活・介護面での具体的な対応の提案（服薬支援の方法、見守りのポイント、多職種での連携が望ましい点など）を、"+
+        "ひとまとまりの平易な文章として簡潔に記載する。末尾に定型の依頼文は付けない）, "
+      : "proposal（薬剤師からの提案事項。服薬指導の要点・薬学的な分析や考察・調剤上の工夫・処方医への提案を、"+
+        "ひとまとまりの文章として簡潔に記載する。副作用の疑いがあれば被疑薬の推定を含める。末尾に定型の依頼文は付けない）, ";
+    var system =
+      "あなたは経験豊富な保険薬剤師です。入力されたチェックリストの内容をもとに、"+
+      "『服薬情報提供書（トレーシングレポート）』の各項目の文章を作成します。"+
+      audienceRule+
+      "患者氏名等の個人情報は入力されないため、文中でも氏名・生年月日には言及しない。"+
+      "事実と薬学的考察を区別し、因果関係は断定せず『可能性』『推定される』等の表現を用いること。"+
+      "確定診断は行わない。入力にない臨床事実を創作しない。各項目は1〜3文、全体で簡潔にまとめる。"+
+      "reason（情報提供の理由・きっかけ）, medicationStatus（服用薬及び服薬状況）, "+
+      proposalRule+
+      "followup（薬局での対応・今後のフォロー方針）。該当情報がない項目は空文字にする。";
+
+    var url="https://generativelanguage.googleapis.com/v1beta/models/"+state.gemini.model+":generateContent?key="+encodeURIComponent(state.gemini.key.trim());
+    var res=await fetch(url,{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        system_instruction:{ parts:[{ text:system }] },
+        contents:[{ role:"user", parts:[{ text:JSON.stringify(input,null,2) }] }],
+        generationConfig:{
+          responseMimeType:"application/json",
+          responseSchema:{ type:"object", properties:{
+            reason:{type:"string"}, medicationStatus:{type:"string"}, proposal:{type:"string"}, followup:{type:"string"}
+          } }
+        }
+      })
+    });
+    if(!res.ok){
+      var msg="生成に失敗しました（"+res.status+"）";
+      try{ var ej=await res.json(); if(ej.error&&ej.error.message) msg+="："+ej.error.message; }catch(e){}
+      throw new Error(msg);
+    }
+    var data=await res.json();
+    var parts=(data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts)||[];
+    var text=parts.map(function(p){return p.text||"";}).join("").replace(/```json|```/g,"").trim();
+    if(!text) throw new Error("空の応答が返りました。モデル名やAPIキーをご確認ください。");
+    var parsed;
+    try{ parsed=JSON.parse(text); }catch(e){ var mm=text.match(/\{[\s\S]*\}/); if(mm) parsed=JSON.parse(mm[0]); else throw new Error("生成結果を解釈できませんでした。もう一度お試しください。"); }
+    var proposalText=(parsed.proposal||"").trim();
+    var closing = cat().closing || "";
+    state.doc={
+      reason: parsed.reason||"",
+      medicationStatus: parsed.medicationStatus||"",
+      proposal: proposalText ? (closing ? proposalText+"\n"+closing : proposalText) : "",
+      followup: isRefill() ? (parsed.followup||"") : ""
+    };
+    render();
+  }catch(e){
+    var m=(e&&e.message)||"エラーが発生しました。";
+    if(/Failed to fetch|NetworkError|load failed/i.test(m)){
+      m="通信に失敗しました（Failed to fetch）。ネットワーク接続、APIキー、モデル名をご確認ください。ファイルを直接開いて動かない場合は、無料の静的ホスティング（例：Netlify Drop等）に置いてURLで開くと安定して動作します。";
+    }
+    setErr(m);
+  }finally{
+    btn.innerHTML=old; render();
+  }
+}
+
+/* ---------- Word export ---------- */
+function buildDocHtml(){
+  var m=state.meta;
+  function e2(t){ return esc(t).replace(/\n/g,"<br>"); }
+  var secs=activeSections().filter(function(s){ return (state.doc[s.key]||"").trim(); }).map(function(s){
+    return '<div style="margin:0 0 12pt;"><div style="font-weight:bold;font-size:11pt;border-left:3pt solid #2C6A4F;padding-left:6pt;margin-bottom:3pt;">'+esc(s.head)+'</div><div style="font-size:10.5pt;line-height:1.7;">'+e2(state.doc[s.key])+'</div></div>';
+  }).join("");
+  var catD=(CATEGORIES.find(function(c){return c.id===state.category;})||{}).d||"";
+  var dispenseRow = m.dispenseDate? '<tr><th style="border:1pt solid #999;background:#eef2f0;padding:6pt 8pt;text-align:left;">調剤年月日</th><td style="border:1pt solid #999;padding:6pt 8pt;">'+jpDate(m.dispenseDate)+'</td></tr>':'';
+  var blank="&#160;";
+  return '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>服薬情報提供書</title>'+
+    '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]-->'+
+    '<style>@page{size:A4;margin:2cm;} body{font-family:\'Yu Mincho\',\'Hiragino Mincho ProN\',serif;font-size:10.5pt;color:#000;}</style></head><body>'+
+    '<div style="text-align:center;font-size:15pt;font-weight:bold;letter-spacing:3pt;border-bottom:1.5pt solid #000;padding-bottom:4pt;margin-bottom:2pt;">服薬情報提供書</div>'+
+    '<div style="text-align:center;font-size:9pt;color:#555;margin-bottom:10pt;">（トレーシングレポート ／ 服薬情報等提供料2‑'+state.category+'：'+esc(catD)+'）</div>'+
+    '<div style="text-align:right;font-size:10pt;margin-bottom:8pt;">'+jpDate(m.date)+'</div>'+
+    '<div style="font-size:12pt;font-weight:bold;margin-bottom:10pt;">'+(esc(m.facilityName)||cat().orgBlank)+' '+esc(m.doctorName)+' '+cat().honorific+(cat().suffix? ' <span style="font-size:9pt;font-weight:normal;">'+cat().suffix+'</span>':'')+'</div>'+
+    '<table style="width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:12pt;">'+
+    '<tr><th style="border:1pt solid #999;background:#eef2f0;padding:6pt 8pt;text-align:left;width:26%;">患者氏名</th><td style="border:1pt solid #999;padding:6pt 8pt;height:24pt;">'+blank+'</td></tr>'+
+    '<tr><th style="border:1pt solid #999;background:#eef2f0;padding:6pt 8pt;text-align:left;">生年月日</th><td style="border:1pt solid #999;padding:6pt 8pt;height:24pt;">'+blank+'</td></tr>'+
+    dispenseRow+'</table>'+
+    (secs||'<div style="color:#888;">（本文が入力されていません）</div>')+
+    '<div style="margin-top:20pt;border-top:1pt solid #ccc;padding-top:8pt;text-align:right;font-size:10pt;line-height:1.8;">'+
+    (esc(m.pharmacyName)||"　　　　　　薬局")+'<br>'+(m.pharmacyTel?"TEL "+esc(m.pharmacyTel)+"<br>":"")+'担当薬剤師：'+esc(m.pharmacistName)+'　㊞</div>'+
+    '</body></html>';
+}
+function downloadWord(){
+  var html=buildDocHtml();
+  var blob=new Blob(["﻿",html],{type:"application/msword"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download="服薬情報提供書_"+state.meta.date+".doc";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+}
+
+/* ---------- wire inputs ---------- */
+function bind(id, key, isGemini){
+  var el=$(id);
+  el.addEventListener("input", function(){
+    if(isGemini){ state.gemini[key]=el.value; savePrefs(); }
+    else { state.meta[key]=el.value; if(key==="pharmacyName"||key==="pharmacyTel"||key==="pharmacistName") savePrefs(); }
+    render();
+  });
+  if(id==="f-model"){ el.addEventListener("change", function(){ state.gemini.model=el.value; savePrefs(); }); }
+}
+
+function init(){
+  $("f-date").value=state.meta.date;
+  buildCategories(); buildChecklist(); buildCompliance();
+  bind("f-date","date"); bind("f-dispense","dispenseDate");
+  bind("f-facility","facilityName"); bind("f-doctor","doctorName");
+  bind("f-pharmacy","pharmacyName"); bind("f-tel","pharmacyTel"); bind("f-pharmacist","pharmacistName");
+  bind("f-key","key",true);
+  $("f-model").addEventListener("change", function(){ state.gemini.model=$("f-model").value; savePrefs(); });
+  $("btn-gen").addEventListener("click", generate);
+  $("btn-word").addEventListener("click", downloadWord);
+  loadPrefs();
+  if(state.gemini.key){ $("ai-details").open=false; }
+  render();
+}
+init();
+</script>
+</body>
+</html>
